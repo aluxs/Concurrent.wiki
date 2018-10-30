@@ -1,4 +1,4 @@
-### Nignx
+### Nginx
 
 ### 介绍
 
@@ -9,7 +9,7 @@ Nginx是一款轻量级的Web 服务器/反向代理服务器及电子邮件（I
 官方测试nginx能够支撑5万并发链接，并且cpu、内存等资源消耗却非常低，运行非常稳定
 
 
-### 使用Nignx的原因：
+### 使用Nginx的原因：
 
 传统WEB项目：
 
@@ -45,7 +45,7 @@ nginx常用做静态内容服务和代理服务器，直面外来请求转发给
 
 
 
-### Nignx安装及配置：
+### Nginx安装及配置：
 
 
 1.下载
@@ -119,7 +119,12 @@ nginx常用做静态内容服务和代理服务器，直面外来请求转发给
 
 ![](https://github.com/aluxs/imags/blob/master/nignx01.png)
 
-4.Nignx启动及关闭
+   第七步  查看Nignx版本
+   
+     ./nginx -v
+![](https://github.com/aluxs/imags/blob/master/nignx04.png)
+
+4.Nginx启动及关闭
 
   4.1启动
 
@@ -150,7 +155,10 @@ nginx常用做静态内容服务和代理服务器，直面外来请求转发给
 6.动态加载配置文件
 
    ./nginx -s reload
+
    可以不关闭nginx的情况下更新配置文件。
+
+
 
 
 
