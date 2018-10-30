@@ -160,6 +160,219 @@ nginx常用做静态内容服务和代理服务器，直面外来请求转发给
 
 
 
+### Nginx的基本操作
+
+   启动
+
+   [root@localhost ~]# /usr/local/nginx/sbin/nginx
+
+   停止/重启
+
+   [root@localhost ~]# /usr/local/nginx/sbin/nginx -s stop(quit、reload)
+
+   命令帮助
+
+   [root@localhost ~]# /usr/local/nginx/sbin/nginx -h
+
+   验证配置文件
+
+   [root@localhost ~]# /usr/local/nginx/sbin/nginx -t
+
+   配置文件
+
+   [root@localhost ~]# vim /usr/local/nginx/conf/nginx.conf
+
+### 简单配置Nginx
+
+  打开nginx配置文件位于nginx目录下的conf文件夹下
+
+  [root@localhost ~]# vim /usr/local/nginx/conf/nginx.conf
+
+vim的语法：
+
+默认vim打开后是不能录入的，需要按键才能操作，具体如下：
+
+开启编辑：按“i”或者“Insert”键
+
+退出编辑：“Esc”键
+
+退出vim：“:q”
+
+保存vim：“:w”
+
+保存退出vim：“:wq”
+
+不保存退出vim：“:q!”
+
+"#"代表注释，最重要的是server{}块这部分就代表每一个web站点
+![](https://github.com/aluxs/imags/blob/master/nginx02.png)
+
+分别使用不同的端口80、81、82保存退出并且重启nginx
+
+./nginx -s reload
+
+
+在Linux系统中默认有防火墙Iptables管理者所有的端口，只启用默认远程连接22端口其他都关闭；访问Nginx需设置Linux可以被外网访问
+
+ 1.  直接关闭防火墙   性能较好；安全性差
+
+     service iptables stop 停止
+
+     关闭开机自启动防火墙
+
+     chkconfig iptables off
+
+     chkconfig --list|grep ipt
+
+     启动防火墙
+
+     service iptables start
+
+     重启防火墙：
+
+     service  iptables restart
+
+     查看防火墙状态：
+
+     service iptables status
+
+2.将的端口加入白名单：安全性好；性能差
+
+     编辑防火墙白名单
+
+     vim /etc/sysconfig/iptables
+
+     增加下面一行代码
+
+     -A INPUT -p tcp -m state -- state NEW -m tcp --dport 80 -j ACCEPT
+
+     保存退出，重启防火墙
+
+     service iptables restart
+
+
+ 配置Windows 域名
+
+  配置一下host在“C:\Windows\System32\drivers\etc”下的hosts中配置一下域名重定向；
+
+  linux IP地址 nginx.test.com nginx.test1.com nginx.test2.com
+
+
+
+
+### Nginx 配置负载均衡：
+
+1、Nginx的负载分发策略
+
+      Nginx 的 upstream目前支持的分配算法： 
+
+1)、轮询 ——1：1 轮流处理请求（默认）
+
+      每个请求按时间顺序逐一分配到不同的应用服务器，如果应用服务器down掉，自动剔除，剩下的继续轮询。 
+
+2)、权重 ——you can you up
+
+      通过配置权重，指定轮询几率，权重和访问比率成正比，用于应用服务器性能不均的情况。 
+
+3)、ip_哈希算法
+
+      每个请求按访问ip的hash结果分配，这样每个访客固定访问一个应用服务器，可以解决session共享的问题。
+
+
+2.Nginx集反向代理和负载均衡于一身，在配置文件中修改配就可以实现
+
+    首先我们打开配置文件
+
+    [root@localhost nginx]# vim conf/nginx.conf
+
+    每一个server就是一个虚拟主机，我们有一个当作web服务器来使用
+
+     listen 80;代表监听80端口
+     server_name xxx.com;代表外网访问的域名
+     location / {};代表一个过滤器，/匹配所有请求，我们还可以根据自己的情况定义不同的过滤，比如对静态文件js、css、image制定专属过滤
+     root html;代表站点根目录
+     index index.html;代表默认主页
+
+![](https://github.com/aluxs/imags/blob/master/nginx06.png)
+
+
+这样配置完毕输入域名就可以访问到该站点了。
+
+负载均衡功能往往在接收到某个请求后分配到后端的多台服务器上，那我们就需要upstream{}块来配合使用
+
+   upstream xxx{};upstream模块是命名一个后端服务器组，组名必须为后端服务器站点域名，内部可以写多台服务器ip和port，还可以设置跳转规 
+   则及权重等等
+
+   ip_hash;代表使用ip地址方式分配跳转后端服务器，同一ip请求每次都会访问同一台后端服务器
+
+   server;代表后端服务器地址
+
+   server{};server模块依然是接收外部请求的部分
+
+   server_name;代表外网访问域名
+
+   location / {};同样代表过滤器，用于制定不同请求的不同操作
+
+   proxy_pass;代表后端服务器组名，此组名必须为后端服务器站点域名
+
+   server_name和upstream{}的组名可以不一致，server_name是外网访问接收请求的域名，upstream{}的组名是跳转后端服务器时站点访问的域名
+
+
+upstream tomcatserver1 {  
+    server 192.168.72.49:8080 weight=3;  
+    server 192.168.72.49:8081;  
+    }   
+  
+ server {  
+        listen       80;  
+        server_name  8080.max.com;  
+        #charset koi8-r;  
+        #access_log  logs/host.access.log  main;  
+        location / {  
+            proxy_pass   http://tomcatserver1;  
+            index  index.html index.htm;  
+        }  
+     } 
+
+
+3.Nginx 其他配置：
+
+upstream myServer {    
+  
+    server 192.168.72.49:9090 down;   
+    server 192.168.72.49:8080 weight=2;   
+    server 192.168.72.49:6060;   
+    server 192.168.72.49:7070 backup;   
+}
+
+1）down
+
+    表示单前的server暂时不参与负载
+
+2）Weight
+
+    默认为1.weight越大，负载的权重就越大。
+
+3）max_fails
+
+    允许请求失败的次数默认为1.当超过最大次数时，返回proxy_next_upstream 模块定义的错误
+
+4）fail_timeout
+
+    max_fails 次失败后，暂停的时间。
+
+5）Backup
+
+    其它所有的非backup机器down或者忙的时候，请求backup机器。所以这台机器压力会最轻。
+
+### keepalive+nginx实现负载均衡高可用
+
+详见 [keepalive+nginx实现负载均衡高可用]()
+
+
+
+
+
 
 
 
