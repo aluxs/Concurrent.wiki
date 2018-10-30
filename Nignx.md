@@ -88,6 +88,72 @@ nginx常用做静态内容服务和代理服务器，直面外来请求转发给
 
       yum install -y openssl openssl-devel
 
+3.编译及安装
+
+     第一步：把nginx的源码包上传至linux服务器
+
+     第二步：解压源码包。 tar -zxf nginx-1.8.0.tar.gz 
+
+     第三步：进入nginx-1.8.0文件夹。使用configure命令创建makefile。
+
+     第四步：参数设置如下：
+
+      ./configure \
+      --prefix=/usr/local/nginx \
+      --pid-path=/var/run/nginx/nginx.pid \
+      --lock-path=/var/lock/nginx.lock \
+      --error-log-path=/var/log/nginx/error.log \
+      --http-log-path=/var/log/nginx/access.log \
+      --with-http_gzip_static_module \
+      --http-client-body-temp-path=/var/temp/nginx/client \
+      --http-proxy-temp-path=/var/temp/nginx/proxy \
+      --http-fastcgi-temp-path=/var/temp/nginx/fastcgi \
+      --http-uwsgi-temp-path=/var/temp/nginx/uwsgi \
+      --http-scgi-temp-path=/var/temp/nginx/scgi
+
+      注意：上边将临时文件目录指定为/var/temp/nginx，需要在/var下创建temp及nginx目录
+
+    第五步：make
+
+    第六步 make install
+
+![](https://github.com/aluxs/imags/blob/master/nignx01.png)
+
+4.Nignx启动及关闭
+
+  4.1启动
+
+  在nginx目录下有一个sbin目录，sbin目录下有一个nginx可执行程序。
+
+   命令：**./nginx**
+
+  启动之后查看进程：
+
+  命令： **ps aux|grep nignx**
+![](https://github.com/aluxs/imags/blob/master/nignx03.png)
+
+  启动之后浏览器访问：
+![](https://github.com/aluxs/imags/blob/master/nignx02.png)
+
+
+5.关闭
+
+    关闭命令：相当于找到nginx进程kill。
+
+     ./nginx -s stop
+
+    退出命令：
+
+     ./nginx -s quit
+    等程序执行完毕后关闭，建议使用此命令。
+
+6.动态加载配置文件
+
+   ./nginx -s reload
+   可以不关闭nginx的情况下更新配置文件。
+
+
+
 
 
 
