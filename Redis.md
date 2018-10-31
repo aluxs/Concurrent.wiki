@@ -45,7 +45,65 @@ Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存
     7.数据过期处理（可以精确到毫秒）
 
 
-Redis
+### Redis 的安装
+
+   1.Redis的安装环境：
+
+     redis是C语言开发，建议在linux上运行。
+
+     安装redis需要先将官网下载的源码进行编译，编译依赖gcc环境，如果没有gcc环境，需要安装gcc：
+
+     命令：yum install gcc-c++
+
+
+   2.下载：
+
+      地址： http://redis.io/download
+
+  3.安装：
+
+    3.1解压源码
+  
+        tar -zxvf redis-3.0.0.tar.gz  
+
+    3.2进入解压后的目录进行编译
+
+	cd /usr/local/redis-3.0.0
+
+	make
+
+        安装到指定目录,如 /usr/local/redis
+
+	cd /usr/local/redis-3.0.0 
+
+	make PREFIX=/usr/local/redis install
+
+     3.3redis.conf
+
+        redis.conf是redis的配置文件，redis.conf在redis源码目录。
+        注意修改port作为redis进程的端口,port默认6379。
+
+
+    3.4拷贝配置文件到安装目录下	
+
+	进入源码目录，里面有一份配置文件 redis.conf，然后将其拷贝到安装路径下 
+
+	cd /usr/local/redis
+
+	mkdir conf
+
+	cp /usr/local/redis-3.0.0/redis.conf  /usr/local/redis/bin
+
+
+     3.5安装目录bin下的文件列表
+
+    ![](https://github.com/aluxs/imags/blob/master/redis01.png)
+
+    ![](https://github.com/aluxs/imags/blob/master/redis02.png)
+
+
+
+
 
 
 ### 目前为止Redis支持的键值数据类型如下：
