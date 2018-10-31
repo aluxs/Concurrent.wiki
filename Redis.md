@@ -68,7 +68,7 @@ Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存
 
     3.2进入解压后的目录进行编译
 
-	cd /usr/local/redis-3.0.0
+        cd /usr/local/redis-3.0.0
 
 	make
 
@@ -97,13 +97,122 @@ Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存
 
      3.5安装目录bin下的文件列表
 
-    ![](https://github.com/aluxs/imags/blob/master/redis01.png)
-
-    ![](https://github.com/aluxs/imags/blob/master/redis02.png)
-
+![](https://github.com/aluxs/imags/blob/master/redis01.png)
+![](https://github.com/aluxs/imags/blob/master/redis02.png)
 
 
+       redis3.0新增的redis-sentinel是redis集群管理工具可实现高可用。
+![](https://github.com/aluxs/imags/blob/master/redis03.png)
 
+
+4.Redis 启动：
+
+  4.1前置模式启动
+
+    直接运行bin/redis-server将以前端模式启动，前端模式启动的缺点是ssh命令窗口关闭则redis-server程序结束，不推荐使用此方法。如下图：
+
+![](https://github.com/aluxs/imags/blob/master/redis04.png)
+
+   4.2后端模式启动
+
+   修改redis.conf配置文件， daemonize yes 以后端模式启动。
+
+
+   执行如下命令启动redis：
+
+
+   cd /usr/local/redis
+
+   ./bin/redis-server ./redis.conf
+
+    redis默认使用6379端口。
+
+    也可更改redis.conf文件，修改端口号：
+
+![](https://github.com/aluxs/imags/blob/master/redis05.png)
+
+5.启动多个redis
+
+   方法1：
+
+      启动时指定端口可在一台服务器启动多个redis进程。
+
+      cd /usr/local/redis/bin
+
+      ./redis-server ./redis.conf --port 6380
+
+   方法2(推荐此方法)：
+
+       创建多个redis目录，以端口号命名，比如：创建6379、6380两个目录，将redis的安装文件bin和conf拷贝至这两个目录。
+
+       修改6379目录下的redis.conf设置端口号为6379
+
+       修改6380目录下的redis.conf设置端口号为6380
+
+       启动6379和6380目录下的redis-server程序：
+
+       cd 6379
+
+       ./redis-server . /redis.conf
+
+       cd 6380
+
+      ./redis-server . /redis.conf
+
+
+查询当前redis的进程：
+
+![](https://github.com/aluxs/imags/blob/master/redis06.png)
+
+5.Redis停止
+
+      强行终止Redis进程可能会导致redis持久化数据丢失。正确停止Redis的方式应该是向Redis发送SHUTDOWN命令，方法为：
+
+      cd /usr/local/redis
+
+      ./bin/redis-cli shutdown
+
+6.Redis客户端：
+
+      在redis的安装目录中有redis的客户端，即redis-cli（Redis Command Line Interface），它是Redis自带的基于命令行的Redis客户端。
+
+7.连接Redis服务端：
+
+     执行bin/redis-cli连接redis服务端：
+
+![](https://github.com/aluxs/imags/blob/master/redis07.png)
+
+     从上图得知redis-cli默认连接本机的redis，本机的redis没有启动则报上图中的错误。
+
+     指定连接redis服务的ip和端口：
+
+![](https://github.com/aluxs/imags/blob/master/redis08.png)
+
+
+8.向Redis服务器发送命令：
+
+   redis-cli连上redis服务后，可以在命令行发送命令。
+
+   1.ping
+      Redis提供了PING命令来测试客户端与Redis的连接是否正常，如果连接正常会收到回复PONG
+
+![](https://github.com/aluxs/imags/blob/master/redis09.png)        
+  
+   2.set/get
+
+      使用set和get可以向redis设置数据、获取数据。
+
+![](https://github.com/aluxs/imags/blob/master/redis10.png)  
+
+   3.del
+
+      删除指定key的内容。
+
+      例如：del name
+
+   4.Keys *
+
+      查看当前库中所有的key值
 
 
 ### 目前为止Redis支持的键值数据类型如下：
