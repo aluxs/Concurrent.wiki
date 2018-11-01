@@ -437,24 +437,238 @@ Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存
 
 在以上实例中 DEL 是一个命令， runoobkey 是一个键。 如果键被删除成功，命令执行后输出 (integer) 1，否则将输出 (integer) 0
 
-redis keys 命令：
+#### redis keys 命令：
+![](https://github.com/aluxs/imags/blob/master/rediskeys16.png)
+![](https://github.com/aluxs/imags/blob/master/rediskeys17.png)
+
 
 
           
-1.字符串类型(string)
+2.字符串类型(string)
 
-   string是最简单的类型，你可以理解成与Memcached一模一样的类型，一个key对应一个value，其上支持的操作与Memcached的操作类似。但它的功 
-   能更丰富。
+   string 是 redis 最基本的类型，你可以理解成与 Memcached 一模一样的类型，一个 key 对应一个 value。
+
+   string 类型是二进制安全的。意思是 redis 的 string 可以包含任何数据。比如jpg图片或者序列化的对象。
+
+   string 类型是 Redis 最基本的数据类型，string 类型的值最大能存储 512MB。
 
    redis采用结构sdshdr和sds封装了字符串，字符串相关的操作实现在源文件sds.h/sds.c中。
 
+   struct sdshdr {
+
+    //字符串长度
+
+	unsigned int len;
+
+	//buf数组中未使用的字节数量
+
+    unsigned int free;
+
+	//用于保存字符串
+
+    char buf[];
+
+};
+
+Redis 字符串数据类型的相关命令用于管理 redis 字符串值，基本语法如下：
+
+语法
+
+redis 127.0.0.1:6379> COMMAND KEY_NAME
+
+实例
+
+redis 127.0.0.1:6379> SET runoobkey redis
+
+OK
+
+redis 127.0.0.1:6379> GET runoobkey
+
+"redis"
+
+在以上实例中我们使用了 SET 和 GET 命令，键为 runoobkey。
+
+#### Redis 字符串命令
+
+![](https://github.com/aluxs/imags/blob/master/redisstring01.png)
+![](https://github.com/aluxs/imags/blob/master/redisstring02.png)
+![](https://github.com/aluxs/imags/blob/master/redisstring03.png)
+
 2.散列类型(Hash)
+
+Redis hash 是一个键值(key=>value)对集合。
+
+Redis hash 是一个 string 类型的 field 和 value 的映射表，hash 特别适合用于存储对象。
+
+Redis hash 提供了字段和字段值的映射。字段值只能是字符串类型，不支持散列类型、集合类型等其它类型。如下：
+
+![](https://github.com/aluxs/imags/blob/master/hash01.png)
+
+实例
+
+redis> HMSET myhash field1 "Hello" field2 "World"
+
+"OK"
+
+redis> HGET myhash field1
+
+"Hello"
+
+redis> HGET myhash field2
+
+"World"
+
+实例中我们使用了 Redis HMSET, HGET 命令，HMSET 设置了两个 field=>value 对, HGET 获取对应 field 对应的 value。
+
+每个 hash 可以存储 232 -1 键值对（40多亿）。
+
+#### Redis hash 命令
+![](https://github.com/aluxs/imags/blob/master/hash02.png)
+![](https://github.com/aluxs/imags/blob/master/hash03.png)
+
+
 
 3.列表类型(List)
 
+  #### ArrayList与LinkedList的区别
+
+       1.ArrayList使用数组方式存储数据，所以根据索引查询数据速度快，而新增或者删除元素时需要设计到位移操作，所以比较慢。 
+
+       2.LinkedList使用双向链接方式存储数据，每个元素都记录前后元素的指针，所以插入、删除数据时只是更改前后元素的指针指向即可，
+         速度非常快，然后通过下标查询元素时需要从头开始索引，所以比较慢，但是如果查询前几个元素或后几个元素速度比较快。
+![](https://github.com/aluxs/imags/blob/master/list01.png)
+![](https://github.com/aluxs/imags/blob/master/list02.png)
+
+Redis列表是简单的字符串列表，按照插入顺序排序。你可以添加一个元素到列表的头部（左边）或者尾部（右边）；常用的操作是向列表两端添加元素，或者获得列表的某一个片段。
+
+一个列表最多可以包含 232 - 1 个元素 (4294967295, 每个列表超过40亿个元素)。
+
+列表类型内部是使用双向链表（double linked list）实现的，所以向列表两端添加元素的时间复杂度为0(1)，获取越接近两端的元素速度就越快。这意味着即使是一个有几千万个元素的列表，获取头部或尾部的10条记录也是极快的。
+
+实例
+
+redis 127.0.0.1:6379> LPUSH runoobkey redis
+
+(integer) 1
+
+redis 127.0.0.1:6379> LPUSH runoobkey mongodb
+
+(integer) 2
+
+redis 127.0.0.1:6379> LPUSH runoobkey mysql
+
+(integer) 3
+
+redis 127.0.0.1:6379> LRANGE runoobkey 0 10
+
+1) "mysql"
+
+2) "mongodb"
+
+3) "redis"
+
+在以上实例中我们使用了 LPUSH 将三个值插入了名为 runoobkey 的列表当中。
+
+#### Redis 列表命令
+![](https://github.com/aluxs/imags/blob/master/redislist01.png)
+![](https://github.com/aluxs/imags/blob/master/redislist02.png)
+
 4.集合类型(Set)
 
+Redis的Set是string类型的无序集合。在集合中的每个元素都是不同的，且没有顺序。
+
+集合类型的常用操作是向集合中加入或删除元素、判断某个元素是否存在等，由于集合类型的Redis内部是使用值为空的散列表实现，所有这些操作的时间复杂度都为0(1)。 
+
+Redis还提供了多个集合之间的交集、并集、差集的运算。
+
+集合类型和列表类型的对比：
+![](https://github.com/aluxs/imags/blob/master/set.png)
+
+集合类型的常用操作是向集合中加入或删除元素、判断某个元素是否存在等，由于集合类型的Redis内部是使用值为空的散列表实现，所有这些操作的时间复杂度都为0(1)。 
+
+Redis还提供了多个集合之间的交集、并集、差集的运算。
+
+实例
+redis 127.0.0.1:6379> SADD runoobkey redis
+
+(integer) 1
+
+redis 127.0.0.1:6379> SADD runoobkey mongodb
+
+(integer) 1
+
+redis 127.0.0.1:6379> SADD runoobkey mysql
+
+(integer) 1
+
+redis 127.0.0.1:6379> SADD runoobkey mysql
+
+(integer) 0
+
+redis 127.0.0.1:6379> SMEMBERS runoobkey
+
+1) "mysql"
+
+2) "mongodb"
+
+3) "redis"
+
+在以上实例中我们通过 SADD 命令向名为 runoobkey 的集合插入的三个元素。
+
+#### Redis 集合命令
+![](https://github.com/aluxs/imags/blob/master/set01.png)
+![](https://github.com/aluxs/imags/blob/master/set02.png)
+
 5.有序集合类型(Sorted Set)
+
+在集合类型的基础上有序集合类型为集合中的每个元素都关联一个分数，这使得我们不仅可以完成插入、删除和判断元素是否存在在集合中，还能够获得分数最高或最低的前N个元素、获取指定分数范围内的元素等与分数有关的操作。 
+
+在某些方面有序集合和列表类型有些相似。 
+
+1、二者都是有序的。 
+
+2、二者都可以获得某一范围的元素。 
+
+但是，二者有着很大区别： 
+
+1、列表类型是通过链表实现的，获取靠近两端的数据速度极快，而当元素增多后，访问中间数据的速度会变慢。 
+
+2、有序集合类型使用散列表实现，所有即使读取位于中间部分的数据也很快。 
+
+3、列表中不能简单的调整某个元素的位置，但是有序集合可以（通过更改分数实现） 
+
+4、有序集合要比列表类型更耗内存。 
+
+Redis 有序集合和集合一样也是string类型元素的集合,且不允许重复的成员。
+
+不同的是每个元素都会关联一个double类型的分数。redis正是通过分数来为集合中的成员进行从小到大的排序。
+
+有序集合的成员是唯一的,但分数(score)却可以重复。
+
+集合是通过哈希表实现的，所以添加，删除，查找的复杂度都是O(1)。 集合中最大的成员数为 232 - 1 (4294967295, 每个集合可存储40多亿个成员)。
+
+实例
+redis 127.0.0.1:6379> ZADD runoobkey 1 redis
+(integer) 1
+redis 127.0.0.1:6379> ZADD runoobkey 2 mongodb
+(integer) 1
+redis 127.0.0.1:6379> ZADD runoobkey 3 mysql
+(integer) 1
+redis 127.0.0.1:6379> ZADD runoobkey 3 mysql
+(integer) 0
+redis 127.0.0.1:6379> ZADD runoobkey 4 mysql
+(integer) 0
+redis 127.0.0.1:6379> ZRANGE runoobkey 0 10 WITHSCORES
+
+1) "redis"
+2) "1"
+3) "mongodb"
+4) "2"
+5) "mysql"
+6) "4"
+在以上实例中我们通过命令 ZADD 向 redis 的有序集合中添加了三个值并关联上分数。
+
+Redis 有序集合命令
   
 
 
