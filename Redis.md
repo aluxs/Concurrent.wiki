@@ -412,8 +412,35 @@ Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存
 
 在0号数据库存储数据，在1号数据库执行清空数据命令却把0号数据库的数据给清空了：
 
-![](https://github.com/aluxs/imags/blob/master/redis14.png)
-### 目前为止Redis支持的键值数据类型如下：
+![](https://github.com/aluxs/imags/blob/master/redis15.png)
+
+建议：不同的应用系统要使用不同的redis实例而不是使用同一个redis实例下的不同数据库。
+### 目前为止Redis支持的键值数据类型及redis命令如下：
+1.redis  key(键)
+         Redis 键命令用于管理 redis 的键。
+
+         语法
+
+         Redis 键命令的基本语法如下：
+      
+         redis 127.0.0.1:6379> COMMAND KEY_NAME
+
+        实例：
+
+        redis 127.0.0.1:6379> SET runoobkey redis
+
+        OK
+
+        redis 127.0.0.1:6379> DEL runoobkey
+
+        (integer) 1
+
+在以上实例中 DEL 是一个命令， runoobkey 是一个键。 如果键被删除成功，命令执行后输出 (integer) 1，否则将输出 (integer) 0
+
+redis keys 命令：
+
+
+          
 1.字符串类型(string)
 
    string是最简单的类型，你可以理解成与Memcached一模一样的类型，一个key对应一个value，其上支持的操作与Memcached的操作类似。但它的功 
