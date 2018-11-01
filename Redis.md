@@ -383,14 +383,36 @@ Redis是一个开源的使用ANSI C语言编写、支持网络、可基于内存
 
    1.redis实例：
 
-    一个redis进程就是一个redis实例，一台服务器可以同时有多个redis实例，不同的redis实例提供不同的服务端口对外提供服务，每个redis实例之间互相影响。每个redis实例都包括自己的数据库，数据库中可以存储自己的数据。
+    一个redis进程就是一个redis实例，一台服务器可以同时有多个redis实例，不同的redis实例提供不同的服务端口对外提供服务，
+    每个redis实例之间互相影响。每个redis实例都包括自己的数据库，
+    数据库中可以存储自己的数据。
 
 
    2.redis多数据库：
 
-    一个Redis实例可以包括多个数据库，客户端可以指定连接某个redis实例的哪个数据库，就好比一个mysql中创建多个数据库，客户端连接时指定连接哪个数据库。
+         一个Redis实例可以包括多个数据库，客户端可以指定连接某个redis实例的哪个数据库，就好比一个mysql中创建多个数据库，
+         客户端连接时指定连接哪个数据库。
 
-	一个redis实例最多可提供16个数据库，下标从0到15，客户端默认连接第0号数据库，也可以通过select选择连接哪个数据库，如下连接1号库：
+	一个redis实例最多可提供16个数据库，下标从0到15，客户端默认连接第0号数据库，
+        也可以通过select选择连接哪个数据库，如下连接1号库：
+![](https://github.com/aluxs/imags/blob/master/redis11.png)
+
+        在1号库中查询上节设置的数据，结果查询不到
+![](https://github.com/aluxs/imags/blob/master/redis12.png)
+
+        重新选择第0号数据库，查询数据：
+![](https://github.com/aluxs/imags/blob/master/redis13.png)
+
+        如果选择一个不存在数据库则会报错：
+![](https://github.com/aluxs/imags/blob/master/redis14.png)
+
+注意：redis不支持修改数据库的名称，只能通过select 0、select 1...选择数据库。
+
+注意问题：
+
+在0号数据库存储数据，在1号数据库执行清空数据命令却把0号数据库的数据给清空了：
+
+![](https://github.com/aluxs/imags/blob/master/redis14.png)
 ### 目前为止Redis支持的键值数据类型如下：
 1.字符串类型(string)
 
