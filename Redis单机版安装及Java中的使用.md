@@ -76,3 +76,45 @@ root      5196  0.0  0.1   4356   728 pts/0    S+   18:24   0:00 grep redis
 
 		jedis.close();
 	}
+
+
+### 连接单机版使用连接池
+
+第一步：创建一个JedisPool对象。需要指定服务端的ip及端口。
+
+第二步：从JedisPool中获得Jedis对象。
+
+第三步：使用Jedis操作redis服务器。
+
+第四步：操作完毕后关闭jedis对象，连接池回收资源。
+
+第五步：关闭JedisPool对象。
+
+@Test
+
+	public void testJedisPool() throws Exception {
+
+		// 第一步：创建一个JedisPool对象。需要指定服务端的ip及端口。
+
+		JedisPool jedisPool = new JedisPool("192.168.25.153", 6379);
+
+		// 第二步：从JedisPool中获得Jedis对象。
+
+		Jedis jedis = jedisPool.getResource();
+
+		// 第三步：使用Jedis操作redis服务器。
+
+		jedis.set("jedis", "test");
+
+		String result = jedis.get("jedis");
+
+		System.out.println(result);
+
+		// 第四步：操作完毕后关闭jedis对象，连接池回收资源。
+
+		jedis.close();
+
+		// 第五步：关闭JedisPool对象。
+
+		jedisPool.close();
+	}
