@@ -48,13 +48,29 @@ root      5196  0.0  0.1   4356   728 pts/0    S+   18:24   0:00 grep redis
 
 ### 连接单机版
 
-第一步：创建一个Jedis对象。需要指定服务端的ip及端口。
+第一步：下载驱动包 下载 jedis.jar 
 
-第二步：使用Jedis对象操作数据库，每个redis命令对应一个方法。
+     maven 坐标：
+     
+     <!-- https://mvnrepository.com/artifact/redis.clients/jedis -->
 
-第三步：打印结果。
+<dependency>
 
-第四步：关闭Jedis
+    <groupId>redis.clients</groupId>
+
+    <artifactId>jedis</artifactId>
+
+    <version>2.9.0</version>
+
+</dependency>
+
+第二步：创建一个Jedis对象。需要指定服务端的ip及端口。
+
+第三步：使用Jedis对象操作数据库，每个redis命令对应一个方法。
+
+第四步：打印结果。
+
+第五步：关闭Jedis
 
 @Test
 
@@ -118,3 +134,174 @@ root      5196  0.0  0.1   4356   728 pts/0    S+   18:24   0:00 grep redis
 
 		jedisPool.close();
 	}
+
+
+### 与Spring整合：
+
+   1.配置文件
+	<!-- 配置单机版的连接 -->
+
+	<bean id="jedisPool" class="redis.clients.jedis.JedisPool">
+
+		<constructor-arg name="host" value="192.168.25.153"></constructor-arg>
+
+		<constructor-arg name="port" value="6379"></constructor-arg>
+
+	</bean>
+
+	<bean id="jedisClientPool" class="com.taotao.jedis.JedisClientPool"/>
+	
+  2.定义接口：
+
+      public interface JedisClient {
+
+	String set(String key, String value);
+
+	String get(String key);
+
+	Boolean exists(String key);
+
+	Long expire(String key, int seconds);
+
+	Long ttl(String key);
+
+	Long incr(String key);
+
+	Long hset(String key, String field, String value);
+
+	String hget(String key, String field);
+
+	Long hdel(String key, String... field);
+       }
+
+  3.实现类：
+
+public class JedisClientPool implements JedisClient {
+	
+	@Autowired
+
+	private JedisPool jedisPool;
+
+	@Override
+
+	public String set(String key, String value) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		String result = jedis.set(key, value);
+
+		jedis.close();
+
+		return result;
+	}
+
+	@Override
+
+	public String get(String key) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		String result = jedis.get(key);
+
+		jedis.close();
+
+		return result;
+	}
+
+	@Override
+
+	public Boolean exists(String key) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		Boolean result = jedis.exists(key);
+
+		jedis.close();
+
+		return result;
+
+	}
+
+	@Override
+
+	public Long expire(String key, int seconds) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		Long result = jedis.expire(key, seconds);
+
+		jedis.close();
+
+		return result;
+	}
+
+	@Override
+
+	public Long ttl(String key) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		Long result = jedis.ttl(key);
+
+		jedis.close();
+
+		return result;
+
+	}
+
+	@Override
+
+	public Long incr(String key) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		Long result = jedis.incr(key);
+
+		jedis.close();
+
+		return result;
+	}
+
+	@Override
+
+	public Long hset(String key, String field, String value) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		Long result = jedis.hset(key, field, value);
+
+		jedis.close();
+
+		return result;
+
+	}
+
+	@Override
+
+	public String hget(String key, String field) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		String result = jedis.hget(key, field);
+
+		jedis.close();
+
+		return result;
+
+	}
+
+	@Override
+
+	public Long hdel(String key, String... field) {
+
+		Jedis jedis = jedisPool.getResource();
+
+		Long result = jedis.hdel(key, field);
+
+		jedis.close();
+
+		return result;
+
+	}
+
+}
