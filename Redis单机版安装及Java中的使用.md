@@ -57,7 +57,9 @@ root      5196  0.0  0.1   4356   728 pts/0    S+   18:24   0:00 grep redis
 第四步：关闭Jedis
 
 @Test
+
 	public void testJedis() throws Exception {
+
 		// 第一步：创建一个Jedis对象。需要指定服务端的ip及端口。
 
 		Jedis jedis = new Jedis("192.168.25.153", 6379);
