@@ -50,7 +50,8 @@ Java的跨平台是相对于其他编程语言而言的，通过Java语言编写
 
 Java跨平台的原理：Java的跨平台是通过Java虚拟机（JVM）来实现的。
 
-3. Java虚拟机（JVM）
+3. [Java虚拟机（JVM）]()
+
 Java Virtual Machine 一个软件模拟的计算机。Java源程序想象成我们的C源程序，Java源程序编译后生成的字节码（.class）就相当于C源程序编译后的二进制可执行文件。JVM虚拟机相当于计算机系统（操作系统+硬件环境），Java解释器相当于CPU。
 
 .exe文件直接在windows操作系统下运行，在CPU上运行的是机器码（.exe文件）
@@ -79,4 +80,4 @@ Java ME
 　　 Java ME（Java Platform，Micro Edition）。这个版本以前称为J2ME，也叫K-JAVA。Java ME 为在移动设备和嵌入式设备（比如手机、PDA、电视机顶盒和打印机）上运行的应用程序提供一个健壮且灵活的环境。Java ME 包括灵活的用户界面、健壮的安全模型、许多内置的网络协议以及对可以动态下载的连网和离线应用程序的丰富支持。基于Java ME 规范的应用程序只需编写一次，就可以用于许多设备，而且可以利用每个设备的本机功能。
 
 #### Java 运行环境：
-[JDK]()
+[JDK](https://github.com/aluxs/Concurrent/wiki/JDK)
