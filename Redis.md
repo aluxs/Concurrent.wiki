@@ -842,6 +842,7 @@ redis 127.0.0.1:7000> exec
 
 
 Redis 发布订阅
+
 Redis 发布订阅(pub/sub)是一种消息通信模式：发送者(pub)发送消息，订阅者(sub)接收消息。
 
 Redis 客户端可以订阅任意数量的频道。
@@ -854,6 +855,7 @@ Redis 客户端可以订阅任意数量的频道。
 ![](https://github.com/aluxs/imags/blob/master/redispsub02.png)
 
 实例
+
 以下实例演示了发布订阅是如何工作的。在我们实例中我们创建了订阅频道名为 redisChat:
 
 redis 127.0.0.1:6379> SUBSCRIBE redisChat
@@ -876,7 +878,7 @@ redis 127.0.0.1:6379> PUBLISH redisChat "Learn redis by runoob.com"
 
 (integer) 1
 
-# 订阅者的客户端会显示如下消息
+订阅者的客户端会显示如下消息
 
 1) "message"
 
@@ -889,3 +891,8 @@ redis 127.0.0.1:6379> PUBLISH redisChat "Learn redis by runoob.com"
 2) "redisChat"
 
 3) "Learn redis by runoob.com"
+
+
+Redis 发布/订阅命令：
+
+![](https://github.com/aluxs/imags/blob/master/redispsub03.png)
